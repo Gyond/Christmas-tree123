@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>vp</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #0b0d10; color: #9ad; font: 12px/1.2 monospace; overflow: hidden; }
+  #box { position: fixed; inset: 0; }
+  .h { position: absolute; left: 0; right: 0; height: 1px; background: #456; }
+  .v { position: absolute; top: 0; bottom: 0; width: 1px; background: #234; }
+  .lab { position: absolute; color: #dfe8ff; background: #0b0d10; padding: 0 2px; }
+  #info { position: absolute; left: 8px; top: 8px; font-size: 22px; color: #fff; background: #123; padding: 6px 10px; border: 1px solid #567; z-index: 9; }
+  #br { position: absolute; right: 4px; bottom: 4px; color: #fff; background: #600; padding: 2px 6px; }
+  #bl { position: absolute; left: 4px; bottom: 4px; color: #fff; background: #060; padding: 2px 6px; }
+</style></head>
+<body><div id="box"></div>
+<div id="info">--</div>
+<div id="br">BOTTOM-RIGHT</div>
+<div id="bl">BOTTOM-LEFT</div>
+<script>
+  const w = innerWidth, h = innerHeight;
+  document.documentElement.setAttribute('data-vp', w + 'x' + h + '@' + (devicePixelRatio || 1));
+  document.getElementById('info').textContent = w + ' x ' + h + ' dpr=' + (devicePixelRatio || 1);
+  const box = document.getElementById('box');
+  for (let y = 100; y < h; y += 100) {
+    const d = document.createElement('div'); d.className = 'h'; d.style.top = y + 'px'; box.appendChild(d);
+    const l = document.createElement('div'); l.className = 'lab'; l.style.top = (y - 14) + 'px'; l.style.left = '120px'; l.textContent = 'y=' + y; box.appendChild(l);
+  }
+  for (let x = 100; x < w; x += 100) {
+    const d = document.createElement('div'); d.className = 'v'; d.style.left = x + 'px'; box.appendChild(d);
+    const l = document.createElement('div'); l.className = 'lab'; l.style.left = (x + 2) + 'px'; l.style.top = '40px'; l.textContent = 'x=' + x; box.appendChild(l);
+  }
+</script></body></html>

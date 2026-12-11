@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>geom</title>
+<style>html,body{margin:0;height:100%;background:#000}iframe{border:0;width:100%;height:100%;display:block}</style>
+</head><body>
+<iframe id="f" src="index.html?qa=tree"></iframe>
+<script>
+  const f = document.getElementById('f');
+  function go() {
+    try {
+      const d = f.contentDocument, w = f.contentWindow;
+      const sel = ['#app', '.hud', '.topbar', '.panel', '.copy', '.title', '.actions', '.lede', '#btn-cam', '#btn-sim', '.dock', '.shelf', '.tray', '.hintbar', '#ceremonyLine', '.cam'];
+      const out = { vp: w.innerWidth + 'x' + w.innerHeight };
+      for (const s of sel) {
+        const el = d.querySelector(s);
+        if (!el) { out[s] = null; continue; }
+        const r = el.getBoundingClientRect();
+        const cs = w.getComputedStyle(el);
+        out[s] = { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), b: Math.round(r.bottom), r: Math.round(r.right), op: cs.opacity, pos: cs.position, disp: cs.display };
+      }
+      document.documentElement.setAttribute('data-geom', JSON.stringify(out));
+    } catch (e) {
+      document.documentElement.setAttribute('data-geom', 'ERR ' + e.message);
+    }
+  }
+  f.addEventListener('load', () => setTimeout(go, 1200));
+  setTimeout(go, 3000);
+</script></body></html>
