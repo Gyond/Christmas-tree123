@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="tree" data-qa-errors="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05090e">
+<title>静夜 · 圣诞 — 粒子圣诞树</title>
+<meta name="description" content="一棵由粒子组成的圣诞树。握拳开场，张开手掌让光散开。">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/ui.css">
+<script>
+/* 最早发生的错误收集：模块加载失败也要能记下来（QA 钩子要求 html[data-qa-errors]）。 */
+(function () {
+  var E = [];
+  window.__QA_ERRS__ = E;
+  document.documentElement.setAttribute('data-qa-errors', '');
+  function rep(m) {
+    E.push(String(m));
+    try { document.documentElement.setAttribute('data-qa-errors', E.join(' | ')); } catch (_) {}
+  }
+  window.__qaReport = rep;
+  window.addEventListener('error', function (e) {
+    if (e && e.message) rep(e.message + (e.filename ? ' @' + e.filename + ':' + e.lineno : ''));
+    else if (e && e.target && e.target.tagName) rep('resource failed: ' + e.target.tagName);
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e && e.reason;
+    rep('unhandled rejection: ' + ((r && (r.message || r)) || 'unknown'));
+  });
+})();
+</script>
+</head>
+<body>
+<div id="app" data-mode="tree" data-hand="none" data-started="0">
+  <canvas id="stage" aria-label="粒子圣诞树场景"></canvas>
+
+  <div class="hud">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-star" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="12" height="12"><path d="M10 1.6l2.1 5.9h6.3l-5 3.8 1.9 6-5.3-3.8L4.7 17.3l1.9-6-5-3.8h6.3z" fill="currentColor"/></svg>
+        </span>
+        <span class="brand-text">NOËL</span>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="brand-sub">粒子圣诞树 · 手势装置</span>
+      </div>
+      <button id="btn-help" class="icon-btn" type="button" aria-label="帮助与快捷键" aria-haspopup="dialog">
+        <span aria-hidden="true">?</span>
+      </button>
+    </header>
+
+    <div class="panel">
+      <section class="copy">
+        <p class="eyebrow">A PARTICLE CHRISTMAS TREE</p>
+        <h1 class="title">静夜<em>·</em>圣诞</h1>
+        <div class="ceremony-line" id="ceremonyLine" aria-hidden="true">
+          <span class="cl-en">Merry Christmas</span>
+          <span class="cl-rule"></span>
+          <span class="cl-zh">愿你此夜有光</span>
+        </div>
+      </section>
+
+      <section class="actions" id="actions">
+        <p class="lede" id="lede">举起手，握拳，让这棵树亮起来。</p>
+        <button id="btn-cam" class="btn btn-primary" type="button">
+          <span class="btn-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.3">
+              <rect x="2.5" y="6.5" width="12" height="11" rx="2.2"/><path d="M14.5 10.6l5.4-3.1v9l-5.4-3.1z"/>
+            </svg>
+          </span>
+          <span id="camLabel">开启摄像头</span>
+        </button>
+        <button id="btn-sim" class="btn btn-ghost" type="button">不用摄像头 · 用指针</button>
+      </section>
+
+      <div class="fallback" id="fallback" role="note" hidden>
+        <span class="fallback-msg" id="fallbackMsg"></span>
+        <span class="fallback-keys">F 握拳 · O 张开 · P 照片 · H 帮助</span>
+      </div>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="tray" id="tray" hidden aria-label="已上传的照片"></div>
+      <div class="dock-row">
+        <div class="sim-badge" id="simBadge" hidden>
+          <span class="dot" aria-hidden="true"></span>
+          <span id="simBadgeText">指针模式</span>
+        </div>
+        <button id="btn-upload" class="btn btn-ghost btn-upload" type="button">
+          <span class="plus" aria-hidden="true">+</span> 照片
+        </button>
+        <span class="count" id="count">0 / 12</span>
+        <span class="keys" id="keys" hidden>F 握拳 · O 张开 · P 照片 · H 帮助</span>
+      </div>
+    </div>
+
+    <div class="cam-preview" id="camPreview" hidden aria-hidden="true"></div>
+
+    <div class="live" id="live" aria-live="polite"></div>
+  </div>
+
+  <div class="drop-veil" id="dropVeil" aria-hidden="true">
+    <div class="drop-inner">
+      <span class="drop-title">松开，把照片放进夜色里</span>
+      <span class="drop-sub">支持一次多张 · 最多 12 张</span>
+    </div>
+  </div>
+
+  <div class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+    <div class="help-card">
+      <button class="help-close" id="btn-help-close" type="button" aria-label="关闭">×</button>
+      <p class="eyebrow">HOW IT WORKS</p>
+      <h2 id="helpTitle" class="help-title">玩法</h2>
+      <dl class="help-list">
+        <div><dt>握拳</dt><dd>第一次握拳＝正式开场：灯点沿树身亮起，树顶星爆一次光晕。<br>散开后握拳，粒子重新汇聚成树。</dd></div>
+        <div><dt>张开手掌</dt><dd>粒子从树形散开，铺满整个屏幕；照片与此同时浮现。<br>手在画面里移动，掌心的力场会把粒子拨开、搅成旋涡。</dd></div>
+        <div><dt>照片</dt><dd>点「照片」或把图片直接拖进窗口，一次可多选，最多 12 张。<br>每张卡片右上角的 × 可以单独移除。树形态下照片不会出现。</dd></div>
+        <div><dt>没有摄像头</dt><dd>指针模式里：移动指针＝手的位置，按 <kbd>F</kbd> 握拳、<kbd>O</kbd> 张开；<br>手机上点一下画面也能切换。</dd></div>
+      </dl>
+      <p class="help-foot">全部计算都在这台设备的浏览器里完成，照片不会离开本机。</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="fileInput" accept="image/*" multiple hidden>
+</div>
+
+<noscript>
+  <p style="position:fixed;inset:0;display:grid;place-items:center;color:#e9e2d2;font:16px/1.7 Georgia,serif;text-align:center;padding:24px">
+    这个页面需要 JavaScript 才能点亮。请在浏览器设置里允许脚本后重新打开。
+  </p>
+</noscript>
+
+<script type="module" src="js/app/main.js"></script>
+</body>
+</html>
